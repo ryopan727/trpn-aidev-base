@@ -8,7 +8,7 @@
 | データモデル | [data-model.md](data-model.md) |
 | API仕様書 | [openapi.yaml](openapi.yaml) |
 | 関連する技術方針 | [API共通方針](../../steering/api/README.md) |
-| 関連する仕様 | 〈他サブドメインの仕様など、必要な参照先〉 |
+| 関連する仕様 | 〈画面がある場合はscreen-spec.md。他サブドメインの仕様など、必要な参照先〉 |
 
 > このファイルを `specs/<subdomain>/basic-design.md` へコピーし、〈記入欄〉を置き換えてください。状態は草案・決定済みを明記します。
 > 要求仕様の要求・業務ルール・受入条件はIDで参照し、入出力の正確な定義は `openapi.yaml` を参照します。

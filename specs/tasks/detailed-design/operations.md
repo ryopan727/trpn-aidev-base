@@ -1,6 +1,6 @@
 # 実行手順：タスク管理
 
-文書の状態：決定済み
+文書の状態：決定済み（一覧画面の追加分は2026-12-03承認）
 
 ## 1. 共通手順・Taskの実行前提
 
@@ -34,3 +34,26 @@ OpenAPIの出力成功だけで整合確認完了とはしない。[照合方針
 ## 4. 未決定事項
 
 [要求仕様](../requirements.md)のTASK-Q-001〜003は2026-11-16にユーザー承認済み。比較用の生成結果は `artifacts/openapi.generated.json`（Git管理外）に出力する。
+
+## 設計用Storybook（Issue #5）
+
+Node.js 20.19以上の20系または22.12以上とnpmを使う。ルートで `task storybook:install`、続けて `task storybook:dev` を実行し、[タスク一覧](http://localhost:6006/?path=/story/tasks-list--default)を開く。停止はCtrl+C。静的ビルドは `task storybook:build`、出力は `apps/frontend/storybook-static/`。全Storyは固定データで動く。
+
+履歴の確認には[通常Storyの単独プレビュー](http://localhost:6006/iframe.html?id=tasks-list--default&viewMode=story#/tasks)を使う。「次のページ」でURLが `#/tasks?page=2` に変わる。戻る・進むと再読み込みを試す。Storybookのサイドバー内ではメモリ履歴を使い、Story切り替えごとにストアを初期化する。
+
+## フロントエンドの実行
+
+Node.js・npmはStorybookと共通。API起動後に `task frontend:dev` で[タスク一覧](http://localhost:5173/tasks)を開く。APIに登録したデータを表示する。
+
+| Task | 動作 |
+| --- | --- |
+| frontend:install | npm ciで固定依存を導入し、Playwright用Chromiumをインストールする |
+| frontend:dev | Viteを127.0.0.1:5173で起動する |
+| frontend:build | MFE・FSD依存検査、Vueの型検査、静的ビルドを行う |
+| frontend:preview | distを127.0.0.1:4173で起動する |
+| frontend:test | Piniaの競合・再試行・リセットと依存境界のテストを行う |
+| frontend:test:e2e | ビルド後、専用ComposeプロジェクトのAPI・DBを起動し、ブラウザテストを実行して片付ける |
+
+dev・previewの `/api` は `API_PROXY_TARGET`（既定 http://127.0.0.1:8000）へプロキシする。これを変更して各worktreeのAPIへ接続する。画面ポートの変更例は `npm --prefix apps/frontend run dev -- --port 5176`。
+
+E2Eはworktreeと実行ごとに一意なComposeプロジェクトを作り、専用テスト値を一時envファイルで渡す。APIにはlocalhostの空きポートを割り当てる。ブラウザ用previewは4175を使い、占有されていれば失敗する。終了時にテスト専用コンテナ・ボリュームを削除する。Chromiumのシステム依存が不足する環境ではapps/frontendで `npx playwright install --with-deps chromium` を実行する。通常の開発データはこのE2Eの接続先に含めない。

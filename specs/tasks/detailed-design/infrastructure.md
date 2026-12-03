@@ -17,10 +17,13 @@
 | 環境 | 構成・確認事項 |
 | --- | --- |
 | ローカル開発 | api・db・flywayを利用。`.env`からComposeが必要な変数だけを渡し、Pythonは`os.getenv()`で取得する。API公開はローカルに限定する。 |
-| テスト | test・db-test・flyway-testを利用し、E2Eではapi-testも起動する。api-testは開発APIと同じDockerfileのruntimeターゲットと起動コマンドを使い、ビルドしたコードで起動する。接続先はdb-testのみとし、ホスト向けポートは公開しない。開発DBとは接続先・認証情報・保存領域を分離し、開発用へのフォールバックを禁止する。 |
+| テスト | test・db-test・flyway-testを利用し、E2Eではapi-testも起動する。api-testは開発APIと同じDockerfileのruntimeターゲットと起動コマンドを使い、ビルドしたコードで起動する。接続先はdb-testのみとし、通常のAPIテストはCompose内部で通信する。フロントエンドE2Eでは専用のcompose.frontend-test.yamlによりlocalhostの空きポートへ公開する。開発DBとは接続先・認証情報・保存領域を分離し、開発用へのフォールバックを禁止する。 |
 | Git worktree | [作業分離の方針](../../../steering/aidd/modes.md)に従い、Composeのプロジェクト・公開ポート・ボリュームを他の作業と分離する。 |
 | 本番 | 今回の対象外。公開運用の構成は決めない。 |
 
 ## 4. 未決定事項
 
 [要求仕様](../requirements.md)のTASK-Q-001〜003は2026-11-16にユーザー承認済み。依存の具体的な固定は `apps/backend/pyproject.toml`・`uv.lock`、イメージの固定はルートの `compose.yaml`・バックエンドの `Dockerfile` を参照する。
+
+
+フロントエンドのローカル開発・previewはホストのNode.jsで起動する。API_PROXY_TARGETをViteプロキシに設定し、画面URLへの直接アクセスはViteのSPAフォールバックで扱う。テスト用APIの公開は専用Composeプロジェクトで使用する。

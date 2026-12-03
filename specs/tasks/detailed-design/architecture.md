@@ -10,7 +10,7 @@
 
 | 構成要素（デプロイ単位） | 役割・接続 |
 | --- | --- |
-| HTTPクライアント | 利用者の操作をHTTP/JSONでAPIへ送る。専用画面の開発は対象外。 |
+| HTTPクライアント | 利用者の操作をHTTP/JSONでAPIへ送る。TASK-FUNC-005はVueの画面から一覧APIを利用する。 |
 | API（Composeのapi） | 入力検証、業務ルール、同期PsycopgによるSQL実行。tasksとsharedは同一プロセス。 |
 | PostgreSQL（Composeのdb） | タスクの保存。APIから内部ネットワークで接続する。 |
 
@@ -60,3 +60,10 @@ sequenceDiagram
 ## 4. 未決定事項・確認事項
 
 [要求仕様](../requirements.md)のTASK-Q-001〜003は2026-11-16にユーザー承認済み。独自の追加確認事項はない。
+
+
+## タスク一覧のフロントエンド構成
+
+`apps/frontend/src/shell/` がVue・Vuetify・Pinia・Vue Routerを組み立て、tasks MFEの公開ルートを登録する。`modules/tasks/pages/task-list/` はui・model・apiで一覧表示、ページごとの取得状態、HTTPアクセスを担当する。表示部品とシェルのレイアウトはStorybookからも利用する。固定データと模擬ストアはstoriesに配置する。
+
+一覧取得は画面→Pinia action→apiセグメント→同一オリジンの /api/v1/tasks の順。読込には15秒のタイムアウトを設け、通信・HTTPの失敗を再試行可能な表示へ変換する。同一ページの取得は進行中Promiseを共有し、リセット後は世代が一致する応答のみ反映する。
