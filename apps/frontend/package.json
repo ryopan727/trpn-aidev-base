@@ -1,0 +1,38 @@
+{
+  "name": "trpn-frontend",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "storybook": "storybook dev --host 127.0.0.1 --port 6006 --exact-port --no-open --disable-telemetry",
+    "build-storybook": "storybook build --disable-telemetry",
+    "dev": "vite",
+    "build": "npm run lint && npm run typecheck && vite build",
+    "preview": "vite preview",
+    "lint": "node scripts/check-architecture.mjs",
+    "typecheck": "vue-tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "pinia": "3.0.4",
+    "vue": "3.5.46",
+    "vue-router": "4.6.5",
+    "vuetify": "3.13.8"
+  },
+  "devDependencies": {
+    "@mdi/js": "7.4.47",
+    "@playwright/test": "1.58.2",
+    "@storybook/vue3-vite": "10.6.9",
+    "@types/node": "22.20.7",
+    "@vitejs/plugin-vue": "6.0.11",
+    "@vue/compiler-sfc": "3.5.46",
+    "storybook": "10.6.9",
+    "typescript": "5.9.3",
+    "vite": "7.3.8",
+    "vitest": "4.1.12",
+    "vue-tsc": "3.3.14"
+  }
+}

@@ -8,3 +8,8 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 artifacts/
+apps/frontend/node_modules/
+apps/frontend/storybook-static/
+apps/frontend/dist/
+apps/frontend/test-results/
+apps/frontend/playwright-report/

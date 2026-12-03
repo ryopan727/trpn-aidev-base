@@ -53,3 +53,42 @@ tasks:
       - mkdir -p artifacts
       - docker compose build test
       - docker compose run --rm --no-deps -T test uv run --locked python -c 'import json; from app.main import app; print(json.dumps(app.openapi(), ensure_ascii=False, indent=2))' > artifacts/openapi.generated.json
+  storybook:install:
+    desc: Install locked frontend design dependencies
+    dir: apps/frontend
+    cmds: [npm ci]
+  storybook:dev:
+    desc: Start the local screen design preview
+    dir: apps/frontend
+    cmds: [npm run storybook]
+  storybook:build:
+    desc: Build the static screen design preview
+    dir: apps/frontend
+    cmds: [npm run build-storybook]
+  frontend:install:
+    desc: Install locked frontend dependencies and Chromium
+    dir: apps/frontend
+    cmds:
+      - npm ci
+      - npx playwright install chromium
+  frontend:dev:
+    desc: Start the frontend with the API proxy
+    dir: apps/frontend
+    cmds: [npm run dev]
+  frontend:build:
+    desc: Check architecture and types, then build the app
+    dir: apps/frontend
+    cmds: [npm run build]
+  frontend:preview:
+    desc: Serve the built app with the API proxy
+    dir: apps/frontend
+    cmds: [npm run preview]
+  frontend:test:
+    desc: Test frontend state and module boundaries
+    dir: apps/frontend
+    cmds: [npm test]
+  frontend:test:e2e:
+    desc: Test the built UI against an isolated Compose API and database
+    deps: [frontend:build]
+    dir: apps/frontend
+    cmds: [node scripts/run-e2e.mjs]

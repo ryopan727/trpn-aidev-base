@@ -1,7 +1,7 @@
 # trpn-aidev-base
 
 GPTを使い始めた初学者が、AIと相談しながら開発を進めるためのAI駆動開発キットです。
-Python・FastAPIでREST APIを作り、Docker Composeで開発環境を起動する方針です。
+Python・FastAPIのREST APIとVue 3・Vuetify 3の画面を作り、APIはDocker Compose、画面はViteで開発します。
 
 ## 開発の始め方
 
@@ -38,6 +38,17 @@ task dev:down
 
 停止してもDBのデータは保持します。結合・E2Eテストは専用DBを初期化するため、同時実行しません。`task test:e2e` は専用のAPIコンテナを起動し、実HTTP通信からDB保存まで検証した後、専用APIを停止します。worktreeを併用する場合は、それぞれの `.env` で `COMPOSE_PROJECT_NAME` と `API_PORT` を分けます。`TEST_DB_NAME` は `_test` で終わる名前にします。認証・認可は対象外で、ローカルで試すAPIです。
 [タスク管理の仕様](specs/tasks/requirements.md)と[Taskの詳細](specs/tasks/detailed-design/operations.md)を参照してください。
+
+### タスク一覧画面を起動する
+
+Node.js 20.19以上の20系または22.12以上とnpmを用意し、APIの起動後に実行します。
+
+```bash
+task frontend:install
+task frontend:dev
+```
+
+[タスク一覧](http://localhost:5173/tasks)でAPIに登録したタスクを閲覧できます。APIポートを変更した場合は `API_PROXY_TARGET=http://127.0.0.1:<ポート> task frontend:dev` と指定します。設計確認は `task storybook:dev` を使います。[画面一覧](specs/screens.md)・[画面仕様書](specs/tasks/screen-spec.md)・[操作と検証手順](specs/tasks/detailed-design/operations.md)
 
 ## 2つのモードの使い方
 

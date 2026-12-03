@@ -3,7 +3,7 @@
 | 項目 | 内容 |
 | --- | --- |
 | サブドメイン | `tasks` |
-| 文書の状態 | 決定済み |
+| 文書の状態 | 決定済み（一覧画面は2026-12-03承認） |
 | 要求仕様書 | [requirements.md](requirements.md) |
 | データモデル | [data-model.md](data-model.md) |
 | API仕様書 | [openapi.yaml](openapi.yaml) |
@@ -21,6 +21,7 @@ TASK-REQ-001〜004を対象とする。tasksが登録・参照・完了とデー
 | TASK-FUNC-002 | 一覧 | TASK-REQ-002 | `GET /api/v1/tasks` / `listTasks` |
 | TASK-FUNC-003 | 完了 | TASK-REQ-003 | `PATCH /api/v1/tasks/{task_id}` / `completeTask` |
 | TASK-FUNC-004 | 1件取得 | TASK-REQ-004 | `GET /api/v1/tasks/{task_id}` / `getTask` |
+| TASK-FUNC-005 | [タスク一覧画面](screen-spec.md#task-scr-001-タスク一覧) | TASK-REQ-005 | TASK-SCR-001 / `listTasks` |
 
 以降、要求・受入条件・ルールの短縮IDはすべて `TASK-` 接頭辞を省略している。
 
@@ -74,4 +75,4 @@ tasksがタスクの識別情報・作業名・状態・作成時点を所有す
 
 ## 8. 未決定事項・確認事項
 
-要求仕様のTASK-Q-001〜003は2026-11-16にユーザー承認済み。本書とOpenAPI、詳細設計は承認された内容。その他の業務判断の未決定事項はない。
+要求仕様のTASK-Q-001〜003は2026-11-16にユーザー承認済み。既存APIの基本設計・OpenAPI・詳細設計は承認済み。一覧画面は2026-12-03にユーザー承認済み。
