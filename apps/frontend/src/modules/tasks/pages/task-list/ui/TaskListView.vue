@@ -18,7 +18,7 @@ const props = defineProps<{
   state: 'ready' | 'loading' | 'failed'
   result?: TaskList
 }>()
-const emit = defineEmits<{ navigate: [page: number]; retry: [] }>()
+const emit = defineEmits<{ navigate: [page: number]; retry: []; create: [] }>()
 const rows = computed(() => props.result?.items ?? [])
 const total = computed(() => props.result?.total ?? 0)
 const start = computed(
@@ -58,6 +58,13 @@ const dateFormat = new Intl.DateTimeFormat('ja-JP', {
         ><VIcon :icon="mdiClipboardListOutline" size="29"
       /></span>
       <h1>タスク一覧</h1>
+      <VBtn
+        class="create-button"
+        color="primary"
+        variant="flat"
+        @click="emit('create')"
+        >タスクを登録</VBtn
+      >
     </div>
 
     <section class="panel" aria-label="タスク一覧の内容">
@@ -212,7 +219,11 @@ nav {
   display: flex;
   align-items: center;
 }
+.create-button {
+  margin-left: auto;
+}
 .page-heading {
+  flex-wrap: wrap;
   gap: 15px;
   margin-bottom: 30px;
 }

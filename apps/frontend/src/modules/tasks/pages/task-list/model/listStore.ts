@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { listTasks, type TaskList } from '../api/listTasks'
+import { createTask, type CreateResult } from '../api/createTask'
 
 type PageEntry =
   | { state: 'ready'; result: TaskList }
@@ -10,6 +11,8 @@ export const useTaskListStore = defineStore('tasks/list', () => {
   const pages = ref<Record<number, PageEntry>>({})
   const requests = new Map<number, Promise<void>>()
   let generation = 0
+  let creating: Promise<CreateResult> | undefined
+  const notice = ref('')
 
   function load(page: number, retry = false): Promise<void> {
     const pending = requests.get(page)
@@ -35,11 +38,33 @@ export const useTaskListStore = defineStore('tasks/list', () => {
     return request
   }
 
-  function $reset() {
+  function invalidate() {
     generation += 1
     requests.clear()
     pages.value = {}
   }
 
-  return { pages, load, $reset }
+  function create(title: string): Promise<CreateResult> {
+    if (creating) return creating
+    notice.value = ''
+    creating = createTask(title)
+      .then((result) => {
+        if (result.state === 'created') {
+          invalidate()
+          notice.value = 'タスクを登録しました'
+        }
+        return result
+      })
+      .finally(() => {
+        creating = undefined
+      })
+    return creating
+  }
+
+  function $reset() {
+    invalidate()
+    notice.value = ''
+  }
+
+  return { pages, notice, load, create, invalidate, $reset }
 })
