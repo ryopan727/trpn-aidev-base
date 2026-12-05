@@ -88,3 +88,64 @@ describe('page request consistency', () => {
     expect(store.pages[1]).toEqual({ state: 'ready', result: result(1) })
   })
 })
+
+// Creation changes every offset-based page, including pages already in flight.
+vi.mock('../src/modules/tasks/pages/task-list/api/createTask', () => ({
+  createTask: vi.fn(),
+}))
+import {
+  createTask,
+  type CreateResult,
+} from '../src/modules/tasks/pages/task-list/api/createTask'
+describe('TASK-AC-014/016/017: creation and list invalidation', () => {
+  it('shares submission and invalidates cached and in-flight pages on success', async () => {
+    const old = deferred()
+    vi.mocked(listTasks)
+      .mockResolvedValueOnce(result(1))
+      .mockReturnValueOnce(old.promise)
+    const store = useTaskListStore()
+    await store.load(1)
+    const previous = store.load(2)
+    let finish!: (value: CreateResult) => void
+    vi.mocked(createTask).mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve
+      }),
+    )
+    const first = store.create('new')
+    const duplicate = store.create('new')
+    expect(createTask).toHaveBeenCalledTimes(1)
+    finish({
+      state: 'created',
+      task: {
+        id: 'id',
+        title: 'new',
+        status: 'pending',
+        created_at: '2026-12-05T03:00:00Z',
+      },
+    })
+    await Promise.all([first, duplicate])
+    expect(store.pages).toEqual({})
+    expect(store.notice).toBe('タスクを登録しました')
+    old.resolve(result(2))
+    await previous
+    expect(store.pages).toEqual({})
+    vi.mocked(listTasks).mockResolvedValue(result(1))
+    await store.load(1)
+    expect(listTasks).toHaveBeenCalledTimes(3)
+  })
+  it('preserves the background on rejection/unknown until an explicit invalidation', async () => {
+    const store = useTaskListStore()
+    vi.mocked(listTasks).mockResolvedValue(result(1))
+    await store.load(1)
+    vi.mocked(createTask)
+      .mockResolvedValueOnce({ state: 'rejected', field: 'title' })
+      .mockResolvedValueOnce({ state: 'unknown' })
+    await store.create('one')
+    await store.create('two')
+    expect(store.pages[1]?.state).toBe('ready')
+    expect(store.notice).toBe('')
+    store.invalidate()
+    expect(store.pages).toEqual({})
+  })
+})

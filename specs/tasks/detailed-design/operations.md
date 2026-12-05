@@ -57,3 +57,10 @@ Node.js・npmはStorybookと共通。API起動後に `task frontend:dev` で[タ
 dev・previewの `/api` は `API_PROXY_TARGET`（既定 http://127.0.0.1:8000）へプロキシする。これを変更して各worktreeのAPIへ接続する。画面ポートの変更例は `npm --prefix apps/frontend run dev -- --port 5176`。
 
 E2Eはworktreeと実行ごとに一意なComposeプロジェクトを作り、専用テスト値を一時envファイルで渡す。APIにはlocalhostの空きポートを割り当てる。ブラウザ用previewは4175を使い、占有されていれば失敗する。終了時にテスト専用コンテナ・ボリュームを削除する。Chromiumのシステム依存が不足する環境ではapps/frontendで `npx playwright install --with-deps chromium` を実行する。通常の開発データはこのE2Eの接続先に含めない。
+
+
+## 登録モーダルのStorybook
+
+同じ `task storybook:dev` で[登録モーダル](http://localhost:6006/?path=/story/tasks-create--default)・[一覧から登録まで](http://localhost:6006/?path=/story/tasks-create--flow)を確認する。Flowは一覧2ページ目から始まり、「タスクを登録」でモーダルを開く。モーダルの開閉では一覧URLを変更しない。[単独プレビュー](http://localhost:6006/iframe.html?id=tasks-create--flow&viewMode=story#/tasks?page=2)ではブラウザの戻る・進むも確認できる。固定データへの模擬登録であり、実DBには保存しない。
+
+Default、Filled、Invalid、Submitting、ServerRejected、ResultUnknown、DiscardConfirmation、Flow、EmptyList、ListLoading、ListFailed、ListOutOfRange、SuccessListFailedを用意する。Storyを切り替えると初期状態へ戻る。本体 `/tasks` の「タスクを登録」は実APIへ保存する。単体・実API E2Eは既存の `task frontend:test`・`task frontend:test:e2e` で実行する。
