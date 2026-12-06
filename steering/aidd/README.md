@@ -9,6 +9,7 @@
 | この文書 | 作業単位、各工程のループ、工程を戻る判断、最後の振り返り |
 | [modes.md](modes.md) | 要求・設計モードと自律実装モードの範囲・承認・完了条件 |
 | [traceability.md](traceability.md) | 要求からPRまでのつながりと、変更影響・不足の確認方法 |
+| [slack-notifications.md](slack-notifications.md) | 工程のSlack通知、設定方法、通知のタイミング |
 
 技術の選択・配置・実装上の制約は [steering/api](../api/README.md)、成果物の項目・文書の状態・履歴・OpenAPI整合は [specs](../../specs/README.md) に従います。ここでは、それらを使った作業の進め方を定めます。
 
