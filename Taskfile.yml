@@ -1,6 +1,20 @@
 version: '3'
 
 tasks:
+  slack:setup:
+    desc: Open the Slack notification setup in a local terminal
+    cmds:
+      - python3 tools/slack_notify.py setup
+  slack:test:
+    desc: Test the Slack notification tool without sending to Slack
+    cmds:
+      - python3 -m unittest discover -s tools/tests
+  slack:check:
+    desc: Lint, check formatting and check types for the Slack notification tool
+    cmds:
+      - uv run --project apps/backend --locked --only-dev ruff check --config apps/backend/pyproject.toml --target-version py310 tools
+      - uv run --project apps/backend --locked --only-dev ruff format --check --target-version py310 tools
+      - uv run --project apps/backend --locked --only-dev mypy --config-file apps/backend/pyproject.toml --python-version 3.10 --explicit-package-bases tools
   dev:up:
     desc: Build API, migrate the development database and start the API
     cmds:
