@@ -5,7 +5,7 @@ Python・FastAPIのREST APIとVue 3・Vuetify 3の画面を作り、APIはDocker
 
 ## 開発の始め方
 
-1. このリポジトリを自分のGitHubアカウントにフォークし、ローカルへcloneします。
+1. このリポジトリを自分のGitHubアカウントにフォークし、ローカルへcloneします。新規システムへの導入時は[開発キットの配布と更新](#開発キットの配布と更新)を参照してください。
 2. ファイルを読み書きできるAI開発ツールでリポジトリを開き、[AGENTS.md](AGENTS.md)を読むよう指示します。
 3. 下の「要求・設計モード」で、最初に作る機能を相談します。サブドメインは「注文」など業務のまとまりで、分け方が未定ならAIと相談できます。
 4. AIが作成した要求・設計を確認して承認し、「自律実装モード」で実装を依頼します。
@@ -97,6 +97,69 @@ AGENTS.mdと関連するsteering・specsに従って実装してください。
 
 要求・API契約・対象範囲を変える必要がある場合は、AIから確認を求めます。マージ・デプロイは別の指示で扱います。起動・テストの具体的なTaskコマンドは、実装後の各領域の `detailed-design/operations.md` を参照してください。
 モードはチャットで指定でき、途中で切り替えられます。詳しい範囲と完了条件は[開発モード](steering/aidd/modes.md)を参照してください。
+
+## 開発キットの配布と更新
+
+### 初回配布と改版
+
+初回配布版 `v1.0.0` の対象は `13f6ed03a3147be1ffd1f4e1b670b2c3f26a715f` です。タグは開発キット全体の配布時点を示します。
+
+1. [振り返り](steering/aidd/README.md#工程の最後の振り返り)から他の案件にも適用できる改善を拾い、このリポジトリのIssueに発生条件・改善案・確認方法を残します。
+2. 改善をこのリポジトリのPRで検証し、`main` に取り込みます。
+3. 修正は末尾の桁（`v1.0.1`）、既存の使い方と両立する追加は中央の桁（`v1.1.0`）、導入先に移行が必要な変更は先頭の桁（`v2.0.0`）を上げます。配布するコミットに注釈付きタグを付けて公開し、GitHub Releaseに変更点・影響範囲・移行手順・検証結果を記載します。公開済みのタグは固定し、修正は新しい版で配布します。
+
+配布元で `v1.0.1` を公開する例です。`release_commit` に `main` 上の検証済みコミットIDを指定します。
+
+```bash
+version=v1.0.1
+release_commit='検証済みのコミットID'
+git tag -a "$version" "$release_commit" -m "開発キット $version" &&
+  git push origin "refs/tags/$version"
+```
+
+### 導入先での版の記録
+
+新規案件は選んだタグの内容を使って開始し、案件のREADMEに配布元URLと取り込んだタグを記録します。例として `開発キット trpn-aidev-base（https://github.com/ryopan727/trpn-aidev-base.git） v1.0.0` と記載します。
+
+コピー済みの案件では、コピー時のコミットを初回コミットや導入記録から照合します。タグのないコミットが特定できた場合は、そのコミットを更新前の版として記録します。特定できない場合は、配布対象と案件の現状を比較し、残す案件固有の変更を確認する初回PRを作ります。取り込みを確認した配布タグを、以後の基準にします。
+
+### 導入先の更新PR
+
+1. リリースの変更点を確認し、導入先の最新の既定ブランチから更新用ブランチを切ります。作業ツリーがクリーンな状態で始めます。ComposeやTaskなどの変更も必要な場合は、関連する方針・コード・設定・検証手順をまとめて更新する範囲を先に確認します。
+2. `steering/`、`specs/README.md`、`specs/templates/`、共通スキル `git-commit-ja` の差分を確認して適用します。案件固有の指示が入る `AGENTS.md` は差分を確認し、必要な箇所を手作業で取り込みます。
+
+   以下は `v1.0.0` から将来の `v1.1.0` に更新する例です。リモートの登録は導入先ごとに初回だけ行います。
+
+   ```bash
+   git remote add aidev-base https://github.com/ryopan727/trpn-aidev-base.git
+   ```
+
+   ```bash
+   from=v1.0.0
+   to=v1.1.0
+   old_ref="refs/aidev-base/$from"
+   new_ref="refs/aidev-base/$to"
+
+   git fetch --no-tags aidev-base "refs/tags/$from:$old_ref" "refs/tags/$to:$new_ref"
+   git diff "$old_ref" "$new_ref" -- AGENTS.md steering/ specs/README.md specs/templates/ .agents/skills/git-commit-ja/
+   ```
+
+   ```bash
+   (
+     kit_patch=$(mktemp) || exit
+     trap 'rm -f "$kit_patch"' EXIT
+     git diff --binary --full-index "$old_ref" "$new_ref" -- \
+       steering/ specs/README.md specs/templates/ .agents/skills/git-commit-ja/ > "$kit_patch" || exit
+     if [ -s "$kit_patch" ]; then
+       git apply --3way "$kit_patch"
+     fi
+   )
+   ```
+
+   更新前の版がタグなしのコミットの場合は、更新先のタグを取得し、取得した配布元の履歴にある確認済みのコミットIDを `old_ref` に使います。`git apply --3way` で競合したら、配布元の意図と案件固有の変更を照合し、解消したファイルを `git add` します。適用できないファイルがあれば、差分を見ながら個別に反映します。
+
+3. `git status` と `git diff --cached` で変更・削除・競合の解消を確認します。記入済みの仕様書、サンプル、業務コードは案件で管理します。
+4. 参照先・テンプレートと案件の作業手順が整合することを確認し、変更に応じて関連するTaskを実行します。取り込んだ版をREADMEで更新し、更新PRに変更点・案件側での調整・検証結果を記載します。共通資材の一部を見送る場合は、確認済みの基準版と保留した変更をREADMEに記録し、全体の取り込みが済んだ時点で版を更新します。
 
 ## フォルダ構成
 
