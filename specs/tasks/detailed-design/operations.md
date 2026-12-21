@@ -22,6 +22,7 @@
 
 | 用途 | コマンド | 対象・準備・完了条件 | 定義先 |
 | --- | --- | --- | --- |
+| セキュリティ検査 | `task security:all` | 自律実装のコミット前に実行。[共通の前提・判定・個別Task](../../../steering/aidd/security.md)に従う。 | `Taskfile.yml` |
 | Lint | `task lint` | backendのRuff checkが成功する。 | `Taskfile.yml` |
 | フォーマット確認 | `task format:check` | backendのRuff format --checkが成功する。 | `Taskfile.yml` |
 | 型検査 | `task typecheck` | backendのmypyが成功する。 | `Taskfile.yml` |

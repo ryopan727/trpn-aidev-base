@@ -13,6 +13,16 @@ Python・FastAPIのREST APIとVue 3・Vuetify 3の画面を作り、APIはDocker
 
 方針・設計テンプレートに加え、タスク管理API（登録・一覧・完了・1件取得）を実装しています。Git・Docker Compose・[Go Task](https://taskfile.dev/)を用意してください。自律実装でPRを作成する場合は、作業先リポジトリへのpush・PR作成に必要なGitHubの認証・権限も必要です。
 
+### セキュリティ検査
+
+自律実装ではコミット前に、リポジトリ直下で次のコマンドを実行します。手動でも実行できます。
+
+```bash
+task security:all
+```
+
+Git・Go Task・Dockerに加え、ホストにPython 3.10以上と[uv](https://docs.astral.sh/uv/getting-started/installation/)を用意します。Ruffは既存のロックから、Trivy・Gitleaksは固定したDockerイメージから実行します。APIの起動や `.env` は不要です。[検査範囲・結果の見方](steering/aidd/security.md)
+
 ### サンプルAPIを起動する
 
 リポジトリ直下で実行します。PythonとuvはDockerイメージ内に用意されるため、ホストへの導入は不要です。
@@ -91,7 +101,7 @@ specsのテンプレートを使い、整合確認後に承認する内容を提
 AGENTS.mdと関連するsteering・specsに従って実装してください。
 この作業専用のブランチとGit worktreeを用意し、その中で作業してください。
 初回実装に必要なCompose・Taskfileも対象範囲で整備してください。
-必要なテスト・静的解析・OpenAPIの照合を行い、失敗を修正してください。
+必要なテスト・静的解析・OpenAPIの照合と task security:all を実行し、失敗を修正してください。
 差分を確認してコミット・push・PR作成まで進め、検証結果を報告してください。
 ```
 
