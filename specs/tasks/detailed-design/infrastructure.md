@@ -6,6 +6,8 @@
 
 [Docker Compose](../../../steering/api/docker-compose.md)、[バージョン・依存管理](../../../steering/api/versions-and-dependencies.md)、[データ保存](../../../steering/api/data-storage.md)、[設定・秘密情報](../../../steering/api/settings-and-secrets.md)に従う。APIとPostgreSQLを起動し、Flywayを先に適用する。DBは永続ボリュームを使う。 実装は [compose.yaml](../../../compose.yaml)・[Dockerfile](../../../apps/backend/Dockerfile) を参照する。
 
+APIのruntimeイメージはUID・GID 10001でビルド済み仮想環境のUvicornを起動する。開発用のバインドマウントでは、このユーザーがアプリのファイルを読み取れるようにする。
+
 初回実装では、[PostgreSQL公式](https://www.postgresql.org/download/)で確認した安定版18.7と、[Flyway公式リリースノート](https://documentation.red-gate.com/fd/release-notes-for-flyway-engine-179732572.html)の13.12.2を固定した（確認日：2026-11-16）。Python・FastAPI・uvは共通方針の固定版を維持し、依存解決とDockerでの結合テストにより組み合わせを確認する。
 
 ## 2. 領域固有の依存・設定

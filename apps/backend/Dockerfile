@@ -8,7 +8,8 @@ COPY pyproject.toml uv.lock .python-version ./
 FROM base AS runtime
 RUN uv sync --locked --no-dev
 COPY app ./app
-CMD ["uv", "run", "--locked", "--no-dev", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--no-access-log"]
+USER 10001:10001
+CMD ["/app/.venv/bin/uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--no-access-log"]
 
 FROM base AS test
 RUN uv sync --locked

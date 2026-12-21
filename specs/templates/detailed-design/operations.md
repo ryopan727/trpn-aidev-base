@@ -16,6 +16,7 @@
 
 - ビルド・起動・設定反映：[Docker Compose・起動方法](../../../steering/api/docker-compose.md)
 - テスト実行・テスト専用DBの準備：[テスト](../../../steering/api/testing.md)
+- 自律実装で必須の検査：[`task security:all` の前提と判定](../../../steering/aidd/security.md)
 - 静的解析の使用ツール：[コーディング規約](../../../steering/api/coding-conventions.md)
 
 Taskから共通方針に沿ったCompose・uvなどの処理を呼び出します。設定・依存先は [infrastructure.md](infrastructure.md) を参照し、共通手順の本文やTaskfile内の処理は複製しません。

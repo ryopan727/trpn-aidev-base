@@ -46,8 +46,12 @@ def validate_settings(webhook_url: object, mention_user_id: object) -> Settings:
 
 
 def git(*args: str) -> str | None:
-    result = subprocess.run(
-        ["git", *args],
+    executable = shutil.which("git")
+    if not executable:
+        return None
+    # Only fixed Git queries are passed by the callers below.
+    result = subprocess.run(  # noqa: S603
+        [executable, *args],
         capture_output=True,
         text=True,
         errors="replace",
@@ -142,7 +146,8 @@ def launch_setup() -> None:
     if not executable:
         raise NotificationError("設定用の端末を起動できません。")
     try:
-        terminal = subprocess.Popen(
+        # The executable is resolved above and the arguments are fixed.
+        terminal = subprocess.Popen(  # noqa: S603
             [
                 executable,
                 *terminal_options(executable),
@@ -235,7 +240,8 @@ def run_notification(phase: str, state: str) -> int:
         raise NotificationError("工程サマリを標準入力に1行で渡してください。")
     # Bound the complete attempt, including DNS and response reads.
     try:
-        return subprocess.run(
+        # The child runs this script with argparse-validated choices.
+        return subprocess.run(  # noqa: S603
             [sys.executable, str(Path(__file__).resolve()), "_notify", phase, state],
             input=sys.stdin.read(),
             text=True,
