@@ -45,7 +45,8 @@ def error_response(
 
 
 def validation_error(request: Request, exc: Exception) -> JSONResponse:
-    assert isinstance(exc, RequestValidationError)
+    if not isinstance(exc, RequestValidationError):
+        raise TypeError("Expected RequestValidationError")
     if any(item["type"] == "json_invalid" for item in exc.errors()):
         return error_response(
             request, 400, "INVALID_JSON", "JSONの構文を確認してください。"
@@ -75,7 +76,8 @@ def validation_error(request: Request, exc: Exception) -> JSONResponse:
 
 
 def http_error(request: Request, exc: Exception) -> JSONResponse:
-    assert isinstance(exc, HTTPException)
+    if not isinstance(exc, HTTPException):
+        raise TypeError("Expected HTTPException")
     return error_response(
         request,
         exc.status_code,

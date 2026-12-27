@@ -122,8 +122,9 @@ class RepositoryTests(unittest.TestCase):
         os.chdir(self.primary)
 
     def git(self, *args):
-        result = subprocess.run(
-            ["git", "-C", str(self.primary), *args],
+        # Only test-controlled Git commands run in the temporary repository.
+        result = subprocess.run(  # noqa: S603
+            ["git", "-C", str(self.primary), *args],  # noqa: S607
             check=True,
             capture_output=True,
             text=True,
@@ -150,7 +151,7 @@ class RepositoryTests(unittest.TestCase):
             config.write_text(json.dumps({"webhook_url": WEBHOOK}), encoding="utf-8")
             slack_notify.notify("実装", "done", "作業結果")
             post.assert_not_called()
-        result = subprocess.run(
+        result = subprocess.run(  # noqa: S603 - fixed test command
             [sys.executable, str(SCRIPT), "notify", "実装", "doing"],
             input="作業予定\n",
             text=True,
@@ -192,7 +193,7 @@ class RepositoryTests(unittest.TestCase):
     def test_corrupt_settings_are_reported_without_exposing_values(self):
         config = slack_notify.config_path()
         config.write_text(f'{{"webhook_url":"{WEBHOOK}"', encoding="utf-8")
-        result = subprocess.run(
+        result = subprocess.run(  # noqa: S603 - fixed test command
             [sys.executable, str(SCRIPT), "notify", "テスト", "done"],
             input="検証完了\n",
             text=True,

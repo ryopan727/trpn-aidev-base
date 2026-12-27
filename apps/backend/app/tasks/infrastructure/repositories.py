@@ -27,7 +27,8 @@ class PostgresTaskRepository:
         # Both reads use the same snapshot, even when registrations occur concurrently.
         self.conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
         count = self.conn.execute("SELECT count(*) AS total FROM tasks").fetchone()
-        assert count is not None
+        if count is None:
+            raise RuntimeError("Task count query returned no row")
         if (page - 1) * page_size >= count["total"]:
             return [], count["total"]
         rows = self.conn.execute(

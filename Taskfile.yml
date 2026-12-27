@@ -1,6 +1,40 @@
 version: '3'
 
 tasks:
+  security:all:
+    desc: Run every security check and generate the SBOM before committing
+    cmds:
+      - |
+        status=0
+        for check in sast secret deps config container sbom; do
+          task "security:$check" || status=1
+        done
+        exit "$status"
+  security:sast:
+    desc: Check Python security rules using the locked Ruff version
+    cmds:
+      - >-
+        uv run --project apps/backend --locked --only-dev ruff check
+        --select S --per-file-ignores '**/tests/**:S101'
+        --output-format concise apps/backend/app apps/backend/tests tools
+  security:secret:
+    desc: Check working files and HEAD history with Gitleaks
+    cmds: [python3 tools/security.py secret]
+  security:deps:
+    desc: Check the Python and npm locks with Trivy
+    cmds: [python3 tools/security.py deps]
+  security:config:
+    desc: Check the backend Dockerfile with Trivy
+    cmds: [python3 tools/security.py config]
+  security:container:
+    desc: Build and scan the backend runtime image with Trivy
+    cmds: [python3 tools/security.py container]
+  security:sbom:
+    desc: Generate a CycloneDX inventory from both lock files
+    cmds: [python3 tools/security.py sbom]
+  security:test:
+    desc: Test security check behavior without downloading scanner images
+    cmds: [python3 -m unittest tools.tests.test_security]
   slack:setup:
     desc: Open the Slack notification setup in a local terminal
     cmds:
@@ -8,7 +42,7 @@ tasks:
   slack:test:
     desc: Test the Slack notification tool without sending to Slack
     cmds:
-      - python3 -m unittest discover -s tools/tests
+      - python3 -m unittest tools.tests.test_slack_notify
   slack:check:
     desc: Lint, check formatting and check types for the Slack notification tool
     cmds:

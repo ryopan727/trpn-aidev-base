@@ -27,6 +27,6 @@ PEP 8を基本に、次の命名を採用します。
 整形の細かな設定、importの書き方、型ヒントの必須範囲、コメント・docstringの規約、検査の厳しさについては、追加の取り決めを設けません。先に提示した詳細規約の案は採用済みとして扱いません。
 後続で決定した実行方法は、TaskからRuff・mypyを呼び出し、対象パスと呼び出し方を各領域の `operations.md` に記載するものです。[specsの実行手順](../../specs/README.md)と[AI駆動開発の進め方](../aidd/README.md)を参照します。これは検査の厳しさや新しい詳細規約を追加するものではありません。
 
-ツールの導入や設定ファイルの作成はまだ行っていません。
+通常のlintとは別に、[自律実装のセキュリティ検査](../aidd/security.md)でRuffのSルールを適用します。
 
 参照：[PEP 8](https://peps.python.org/pep-0008/)、[Ruff](https://docs.astral.sh/ruff/)、[mypy](https://mypy.readthedocs.io/en/stable/)。
